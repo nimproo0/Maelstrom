@@ -8,8 +8,8 @@ exit /b
 
 # =====================================================================
 #  MAELSTRÖM  ·  téléchargeur universel  ·  v6.1
-#  v6.1 : serveur téléphone réécrit en C# multi-thread (plus de gel du TUI),
-#  page mobile chaleureuse, fichiers préparés sur le PC puis effacés après envoi.
+#  projet sous licence MIT projet open-source 
+#  github : https://github.com/nimproo0/Maelstrom
 #  Nouveau : serveur web local (Paramètres → Ouvrir le port) pour piloter
 #  les téléchargements depuis un téléphone sur le même Wi-Fi.
 #  TUI de téléchargement (yt-dlp + ffmpeg) — un seul fichier .bat

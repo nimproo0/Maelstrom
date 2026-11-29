@@ -1228,6 +1228,75 @@ document.addEventListener("toggle", (e) => {
   if (d && d.tagName === "DETAILS" && d.open) play("faq");
 }, true);
 
+/* =====================================================================
+   SONS DE CLAVIER (pack Mechvibes « Womier SK75 TMR »)
+   Un seul fichier audio découpé en tranches : chaque touche joue sa tranche.
+   ===================================================================== */
+const KEYBOARD = {
+  file: "clavier.ogg",    // ancien audio.ogg, renommé, à côté de index.html
+  volume: 0.45,    // 0 → 1
+  inputs: "#quick-input, #capSearch"
+};
+// Tranches [début, fin] en millisecondes, reprises du config.json du pack
+const KB_SLICES = {
+  a: [0, 169.958],   b: [169.958, 329.938],    c: [329.938, 519.896],
+  w: [519.896, 679.875],    back: [679.875, 819.854], bslash: [819.854, 949.833],
+  enter: [949.833, 1079.813], shiftR: [1079.813, 1209.792], modR: [1209.792, 1349.771],
+  space: [1349.771, 1509.75], modL: [1509.75, 1629.729], top: [1629.729, 1769.708],
+  nav: [1769.708, 1909.667]
+};
+const KB_MAP = {};
+const kbAssign = (slice, codes) => codes.split(" ").forEach(c => { KB_MAP[c] = slice; });
+kbAssign("a", "KeyJ KeyG KeyY KeyI KeyL KeyP");
+kbAssign("b", "KeyQ KeyE KeyT BracketLeft BracketRight Quote KeyF KeyS KeyZ KeyC KeyB KeyM Period");
+kbAssign("c", "KeyA KeyD KeyH KeyK Semicolon KeyR KeyU KeyO KeyX KeyV KeyN Comma Slash");
+kbAssign("w", "KeyW");
+kbAssign("back", "Backspace");
+kbAssign("bslash", "Backslash IntlBackslash");
+kbAssign("enter", "Enter NumpadEnter");
+kbAssign("shiftR", "ShiftRight");
+kbAssign("modR", "ControlRight ContextMenu MetaRight AltRight");
+kbAssign("space", "Space");
+kbAssign("modL", "ControlLeft MetaLeft AltLeft ShiftLeft CapsLock Tab Backquote Escape");
+kbAssign("top", "F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 PrintScreen ScrollLock Pause " +
+  "Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal");
+kbAssign("nav", "Insert Home PageUp Delete End PageDown ArrowUp ArrowLeft ArrowDown ArrowRight");
+
+let kbBuffer = null, kbLoading = null;
+function loadKeyboard() {
+  if (kbBuffer || kbLoading) return kbLoading;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  kbLoading = fetch(KEYBOARD.file)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(buf => new Promise((ok, ko) => actx.decodeAudioData(buf, ok, ko)))
+    .then(decoded => { kbBuffer = decoded; })
+    .catch(() => { kbLoading = null; KEYBOARD.volume = 0; }); // fichier absent ou format non lu : silence
+  return kbLoading;
+}
+
+function keySound(code) {
+  if (IS_TOUCH || !kbBuffer || KEYBOARD.volume <= 0) return;
+  const s = KB_SLICES[KB_MAP[code] || (Math.random() < .5 ? "a" : "b")];
+  try {
+    if (actx.state === "suspended") actx.resume();
+    const src = actx.createBufferSource();
+    const g = actx.createGain();
+    src.buffer = kbBuffer;
+    g.gain.value = KEYBOARD.volume;
+    src.connect(g).connect(actx.destination);
+    src.start(0, s[0] / 1000, (s[1] - s[0]) / 1000);
+  } catch (e) {}
+}
+
+// Préchargement dès qu'on entre dans un champ, son à chaque touche (sans répétition auto)
+document.addEventListener("focusin", (e) => {
+  if (!IS_TOUCH && e.target.matches && e.target.matches(KEYBOARD.inputs)) loadKeyboard();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || !e.target.matches || !e.target.matches(KEYBOARD.inputs)) return;
+  keySound(e.code);
+});
+
 /* ---------- Lien GitHub ---------- */
 document.addEventListener("click", (e) => {
   const a = e.target.closest("[data-github]");
