@@ -86,6 +86,6 @@ Docs and user guide: [maelestrom.netlify.app](https://maelestrom.netlify.app)
 
 <div align="center">
 
-Maeleström v1.0 · first public release
+Maeleström v1.1 · second public release
 
 </div>
